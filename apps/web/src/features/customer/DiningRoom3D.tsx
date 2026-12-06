@@ -392,7 +392,9 @@ export function DiningRoom3D({
   const [webglError, setWebglError] = useState(false);
   const [labels, setLabels] = useState<ProjectedLabel[]>([]);
   const [hoveredItemId, setHoveredItemId] = useState<string | null>(null);
-  const [activeStationId, setActiveStationId] = useState<string | null>(categories[0]?.id ?? null);
+  const [activeStationId, setActiveStationId] = useState<string | null>(
+    categories[0]?.id ?? null,
+  );
   const [camHud, setCamHud] = useState({ x: 0, z: 9, yaw: 0 });
 
   const keysPressed = useRef<Record<string, boolean>>({});
@@ -753,7 +755,10 @@ export function DiningRoom3D({
       stationGroup.add(brassTrim);
 
       // Hanging pendant lantern
-      const lantern = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.34, 16, 1, true), brassTrimMat);
+      const lantern = new THREE.Mesh(
+        new THREE.ConeGeometry(0.28, 0.34, 16, 1, true),
+        brassTrimMat,
+      );
       lantern.position.y = 3.55;
       stationGroup.add(lantern);
 
@@ -872,16 +877,9 @@ export function DiningRoom3D({
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       keysPressed.current[e.code] = true;
       if (
-        [
-          "KeyW",
-          "KeyA",
-          "KeyS",
-          "KeyD",
-          "ArrowUp",
-          "ArrowDown",
-          "ArrowLeft",
-          "ArrowRight",
-        ].includes(e.code)
+        ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(
+          e.code,
+        )
       ) {
         targetCameraPos.current = null;
       }
@@ -1067,9 +1065,7 @@ export function DiningRoom3D({
           if (!curMatches.has(dg.item.id)) continue;
           const dist = camera.position.distanceTo(dg.mesh.position);
           if (dist > 8.5) continue;
-          projVec
-            .set(dg.mesh.position.x, dg.mesh.position.y + 0.36, dg.mesh.position.z)
-            .project(camera);
+          projVec.set(dg.mesh.position.x, dg.mesh.position.y + 0.36, dg.mesh.position.z).project(camera);
           if (projVec.z >= 1) continue;
           const sx = (projVec.x * 0.5 + 0.5) * w;
           const sy = (-projVec.y * 0.5 + 0.5) * h;
@@ -1228,11 +1224,10 @@ export function DiningRoom3D({
                   type="button"
                   onClick={() => st && visitStation(st)}
                   style={{ left: lbl.x, top: lbl.y }}
-                  className={`pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 rounded-lg border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider backdrop-blur-xs cursor-pointer transition-transform ${
-                    lbl.highlighted
-                      ? "bg-[#9A3412]/95 border-amber-300 text-white scale-105"
-                      : "bg-black/65 border-amber-200/35 text-amber-100 hover:bg-black/90"
-                  }`}
+                  className={`pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 rounded-lg border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider backdrop-blur-xs cursor-pointer transition-transform ${lbl.highlighted
+                    ? "bg-[#9A3412]/95 border-amber-300 text-white scale-105"
+                    : "bg-black/65 border-amber-200/35 text-amber-100 hover:bg-black/90"
+                    }`}
                 >
                   {lbl.title}
                 </button>
@@ -1245,23 +1240,23 @@ export function DiningRoom3D({
                 disabled={lbl.isSoldOut}
                 onClick={() => lbl.item && onSelectItem(lbl.item)}
                 style={{ left: lbl.x, top: lbl.y }}
-                className={`pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 rounded-xl border px-2.5 py-1 text-left shadow-md transition-transform cursor-pointer ${
-                  lbl.isSoldOut
-                    ? "bg-stone-800/85 border-stone-600 text-stone-300 cursor-not-allowed"
-                    : lbl.highlighted
-                      ? "bg-[#9A3412] border-amber-200 text-white scale-110"
-                      : "bg-white/95 border-[#E6DCCF] text-[#1C1917] hover:scale-105"
-                }`}
+                className={`pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 rounded-xl border px-2.5 py-1 text-left shadow-md transition-transform cursor-pointer ${lbl.isSoldOut
+                  ? "bg-stone-800/85 border-stone-600 text-stone-300 cursor-not-allowed"
+                  : lbl.highlighted
+                    ? "bg-[#9A3412] border-amber-200 text-white scale-110"
+                    : "bg-white/95 border-[#E6DCCF] text-[#1C1917] hover:scale-105"
+                  }`}
               >
                 <div className="flex items-center gap-1.5 whitespace-nowrap">
                   <span
-                    className={`h-2 w-2 rounded-full ${
-                      lbl.isVeg ? "bg-[#15803D]" : "bg-[#B91C1C]"
-                    }`}
+                    className={`h-2 w-2 rounded-full ${lbl.isVeg ? "bg-[#15803D]" : "bg-[#B91C1C]"
+                      }`}
                   />
                   <span className="text-[11px] font-semibold">{lbl.title}</span>
                 </div>
-                <div className="text-[10px] font-bold tabular-nums opacity-90">{lbl.subtitle}</div>
+                <div className="text-[10px] font-bold tabular-nums opacity-90">
+                  {lbl.subtitle}
+                </div>
               </button>
             );
           })}
@@ -1298,11 +1293,10 @@ export function DiningRoom3D({
                   title={st.category.name}
                   onClick={() => visitStation(st)}
                   style={{ left: `${px}%`, top: `${py}%` }}
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-all cursor-pointer ${
-                    isAct
-                      ? "h-3 w-3 bg-[#ea580c] ring-2 ring-amber-200"
-                      : "h-2 w-2 bg-orange-200/75 hover:bg-white"
-                  }`}
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-all cursor-pointer ${isAct
+                    ? "h-3 w-3 bg-[#ea580c] ring-2 ring-amber-200"
+                    : "h-2 w-2 bg-orange-200/75 hover:bg-white"
+                    }`}
                 />
               );
             })}
@@ -1404,18 +1398,16 @@ export function DiningRoom3D({
                     onMouseEnter={() => setHoveredItemId(item.id)}
                     onMouseLeave={() => setHoveredItemId(null)}
                     onClick={() => onSelectItem(item)}
-                    className={`flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
-                      hoveredItemId === item.id
-                        ? "border-[#9A3412] bg-[#FCF9F4] shadow-xs"
-                        : "border-[#E6DCCF] bg-[#FCF9F4]/60 hover:border-[#9A3412]"
-                    }`}
+                    className={`flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${hoveredItemId === item.id
+                      ? "border-[#9A3412] bg-[#FCF9F4] shadow-xs"
+                      : "border-[#E6DCCF] bg-[#FCF9F4]/60 hover:border-[#9A3412]"
+                      }`}
                   >
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex items-center gap-1.5">
                         <span
-                          className={`h-2.5 w-2.5 rounded-full shrink-0 ${
-                            item.isVeg ? "bg-[#15803D]" : "bg-[#B91C1C]"
-                          }`}
+                          className={`h-2.5 w-2.5 rounded-full shrink-0 ${item.isVeg ? "bg-[#15803D]" : "bg-[#B91C1C]"
+                            }`}
                         />
                         <span className="font-semibold text-sm text-[#1C1917] truncate">
                           {item.name}
