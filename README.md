@@ -1,55 +1,141 @@
+<div align="center">
+
 # SwaadSetu
 
-**Har Table Par, Ek Naya Swaad Experience.**
+### _Har Table Par, Ek Naya Swaad Experience._
 
-SwaadSetu is a full-stack, multi-tenant digital restaurant ordering and kitchen operations platform built with Next.js (App Router), Express.js, Prisma ORM 7, MySQL 8, and Socket.IO.
+**Full-Stack, Multi-Tenant Digital Restaurant Experience & Kitchen Orchestration Platform**
 
----
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8_Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-15_App_Router-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![Express](https://img.shields.io/badge/Express-5_REST_API-353535?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
+[![Three.js](https://img.shields.io/badge/Three.js-3D_Dining_Room-111111?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org/)
+[![Prisma](https://img.shields.io/badge/Prisma-7.10_ORM-2D3748?style=for-the-badge&logo=prisma&logoColor=white)](https://www.prisma.io/)
+[![MySQL](https://img.shields.io/badge/MySQL-8_Relational-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![Socket.IO](https://img.shields.io/badge/Socket.IO-Real--Time-010101?style=for-the-badge&logo=socketdotio&logoColor=white)](https://socket.io/)
 
-## Key Capabilities
+[Platform Overview](#-why-swaadsetu) · [Live Workflow](#-how-the-platform-works) · [Key Features](#-key-features--workspaces) · [Architecture](#-architecture--routes) · [Quick Start](#-quick-start-local-development) · [Verification](#-testing--quality-gates)
 
-- **Public Marketing Website (`/`)**: Product introduction, interactive platform showcase, onboarding plans, FAQ, and direct entry to **Register Restaurant** (`/register`) and **Sign In** (`/login`).
-- **QR Table Entry & 3D Interactive Dining Room (`/r/[restaurantSlug]`)**:
-  - Opaque table QR verification and expiring `TableSession` creation.
-  - WebGL **3D Digital Dining Room** (`Three.js`) with clickable cuisine stations, ambience switcher, guided Chef's 3D Tour, floor radar mini-map, craving flights, and station tasting tray.
-  - Rule-based **Virtual Waiter** using live restaurant menu data (never fabricates ingredients or allergens).
-  - Mobile-first menu grid with category tabs, dietary filters (`VEG`, `NON_VEG`, `VEGAN`, `JAIN`, `GLUTEN_FREE`), search, variants, and required/optional modifier groups.
-  - Server-synced cart breakdown, OTP phone verification (`OTP_MODE=dev` logs OTP in API server console; `OTP_MODE=sms` requires configured SMS adapter), and idempotent transactional order placement.
-  - Live order tracking (`/r/[restaurantSlug]/track/[orderId]`) over authenticated Socket.IO with HTTP recovery, printable itemized bill, and post-service (`SERVED`) feedback.
-- **Restaurant Operations Dashboard (`/restaurant/**`)**:
-  - Paid onboarding verification gate (`PENDING` restaurants submit plan & payment/UTR reference; Super Admin approves to unlock operations).
-  - Live overview KPIs, table pulse grid, and real-time notification feed computed in the restaurant's configured timezone.
-  - Orders Desk with status filter pills, 5-stage progress strips, Approve, Reject (with reason), Cancel, Mark Served, and Cash-at-Counter payment recording.
-  - Menu Studio with category reordering, local image uploads, portion variants, modifier groups, and instant stock toggles.
-  - Floor & QR Studio (create/edit/deactivate tables, occupancy cards, print-ready table tent QR, regenerate or revoke QR tokens).
-  - Team Roles (`OWNER`, `STAFF`, `KITCHEN`) without privilege escalation.
-  - Database-backed analytics charts (revenue by day, orders by day, top items, status distribution) via Recharts.
-- **Kitchen Display System (`/kitchen`)**: 3-column live prep board (`New Confirmed`, `Preparing`, `Ready for Pickup`) with urgency-colored elapsed timers, optional new-ticket sound chime, and reconnect sync.
-- **Platform Super-Admin (`/platform-admin`)**: Verify onboarding payments, approve or suspend tenant restaurants, view platform metrics, and inspect audit logs.
+</div>
 
 ---
 
-## Technology Stack
+## Why SwaadSetu?
 
-- **Monorepo**: npm workspaces (`apps/web`, `apps/api`, `packages/shared`)
-- **Frontend**: Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, Radix UI primitives, Lucide React, Framer Motion, Recharts, Socket.IO Client, Sonner
-- **Backend**: Node.js 22 LTS (`>=22.12`), Express 5, TypeScript, Zod, Argon2id, JWT + rotating refresh tokens, Socket.IO, QRCode, Multer, Nodemailer, Pino
-- **Database**: MySQL 8.4 LTS (Docker) / MySQL 8.0+ (local), Prisma ORM 7.10.1 (`@prisma/adapter-mariadb`)
-- **Testing**: Vitest (unit + Supertest API integration), Playwright (E2E)
+**SwaadSetu** blends _Swaad_ (taste) and _Setu_ (bridge) to connect **diners**, **front-of-house teams**, and **kitchen chefs** in one unified real-time platform.
+
+Instead of handing guests a static PDF or web list after scanning a QR code, SwaadSetu opens an **interactive WebGL 3D Dining Pavilion** paired with a **deterministic rule-based Virtual Waiter**, **OTP-protected transactional checkout**, a **real-time Front-Desk Command Center**, and a **high-contrast Kitchen Display System (KDS)**—all engineered with strict multi-tenant isolation and zero paid third-party AI or image APIs.
+
+---
+
+## How the Platform Works
+
+```mermaid
+flowchart LR
+    A["1. Table QR Scan<br/>/r/[slug]?t=token"] --> B["2. Verified TableSession<br/>& 3D Dining Room"]
+    B --> C["3. Virtual Waiter +<br/>Variants & Modifiers"]
+    C --> D["4. Server Pricing +<br/>HMAC OTP Checkout"]
+    D --> E["5. Orders Desk<br/>Front-Desk Approval"]
+    E --> F["6. Kitchen Display<br/>CONFIRMED -> PREPARING -> READY"]
+    F --> G["7. Table Serve &<br/>Live Tracking + Bill"]
+```
+
+### Paid Tenant Onboarding & Role Model
+
+1. **Register Restaurant (`/register`)**: New restaurants register in `PENDING` state with onboarding operations locked at the API layer (`403 RESTAURANT_PENDING_APPROVAL`).
+2. **Submit Onboarding Payment**: Owners choose a plan and submit their payment/UTR reference inside the Command Center (`/restaurant`).
+3. **Super Admin Approval (`/platform-admin`)**: Platform administrators verify onboarding payments and activate the tenant (`ACTIVE` + `VERIFIED`).
+4. **Focused 3-Role Operations**: Unlocked restaurants operate with **Restaurant Owner**, **Front-Desk Staff (`STAFF`)**, and **Kitchen Staff (`KITCHEN`)**.
+
+---
+
+## Key Features & Workspaces
+
+### 1. Guest Experience (`/r/[restaurantSlug]`)
+
+- **Cryptographically Bound QR Entry**: Opaque `qrToken` verification creates expiring, hashed `TableSession` records (`x-table-session` + HTTP-only cookie) — revoking or regenerating a table's QR invalidates active sessions immediately.
+- **Interactive 3D Dining Room (`Three.js`)**:
+  - Walk/orbit through a warm Indian dining pavilion with clickable cuisine stations and brass rotating presentation turntables.
+  - Switch room lighting moods (_Ambience Switcher_), trigger a guided **Chef's 3D Tour**, follow curated **Craving Flights**, inspect nearby stations via the **Floor Radar Mini-Map**, and pick dishes from the **Station Tasting Tray**.
+- **Rule-Based Virtual Waiter**: Answers dietary (`Veg`, `Non-Veg`, `Vegan`, `Jain`, `Gluten-Free`), allergen, budget, spice-level, and pairing questions strictly from live database menu records—never fabricates dishes or ingredients.
+- **Transactional Checkout & Live Tracking**:
+  - Server-computed subtotals, variants, modifier constraints, GST/taxes, and `idempotencyKey` deduplication.
+  - 6-digit HMAC-hashed OTP verification (`OTP_MODE=dev` logs codes server-side for local demos; `OTP_MODE=sms` plugs into an SMS adapter).
+  - Real-time Socket.IO tracker (`/r/[restaurantSlug]/track/[orderId]`) with progress bar, timeline audit trail, printable bill, and post-service (`SERVED`) star ratings.
+
+### 2. Restaurant Command Center (`/restaurant/**`)
+
+| Workspace       | Route                   | Highlights                                                                                           |
+| --------------- | ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| **Overview**    | `/restaurant`           | Timezone-aware shift KPIs, Immediate Action pending orders queue, Live Floor Table Pulse, Onboarding |
+| **Orders Desk** | `/restaurant/orders`    | Status pill filters, shift counters, 5-stage progress strips, age badges, Approve/Reject/Serve/Paid  |
+| **Menu Studio** | `/restaurant/menu`      | Category ordering, stock toggles, local image upload, Portion Variants & Modifier Groups builder     |
+| **Floor & QR**  | `/restaurant/tables`    | Live occupancy status, session/order counters, print-ready table tent QR card, revoke/regenerate     |
+| **Team Roles**  | `/restaurant/staff`     | Invite & toggle `STAFF` and `KITCHEN` accounts with privilege-escalation guards                      |
+| **Analytics**   | `/restaurant/analytics` | Database-backed revenue trends, daily order volume, top dishes & status breakdown (Recharts)         |
+| **Settings**    | `/restaurant/settings`  | Tax percentage, currency, restaurant timezone, OTP toggle, public dining rules                       |
+
+### 3. Kitchen Display System (`/kitchen`)
+
+- **3-Column Real-Time Prep Board**: `New Confirmed` → `Preparing` → `Ready for Pickup`.
+- **Urgency Elapsed Timers**: Emerald (`<10m`), Amber (`10–17m`), Pulsing Red (`>=18m` overdue alerts), plus total queue dish counts.
+- **Chef-Friendly Controls**: Large `Nx` quantity badges, special instruction highlights, Socket.IO reconnect recovery, and optional Web Audio new-ticket chime.
+
+### 4. Platform Super-Admin (`/platform-admin`)
+
+- Platform-wide GMV, order totals, payment verification queue counter, tenant status filters (`All / Pending / Active / Suspended`), search by name or UTR reference, tenant approval/suspension, and security audit log viewer.
+
+---
+
+## Security & Engineering Guarantees
+
+- **Multi-Tenant Isolation**: Every tenant endpoint enforces `requireRestaurantRole(allowedRoles)` against verified `RestaurantMember` rows; Socket.IO rooms are assigned server-side.
+- **Authentication & Sessions**: Argon2id password hashing (`memoryCost: 19456`), 15m JWT access tokens, and SHA-256 hashed rotating refresh tokens with reuse revocation.
+- **Server-Side Authority**: All item prices, discounts, taxes, and order state transitions execute inside `prisma.$transaction` using shared domain rules from `@swaadsetu/shared`.
+- **Zero External Mandatory Dependencies**: Local SVG menu & brand assets generated via `scripts/generate-local-assets.mjs`, local file uploads, and deterministic Virtual Waiter logic.
+
+---
+
+## Architecture & Routes
+
+```text
+SwaadSetu/
+├── apps/
+│   ├── api/                 # Express 5 REST API, Socket.IO server, Prisma services
+│   │   └── src/
+│   │       ├── config/      # Zod env validation, Pino logger, Prisma 7 MariaDB adapter
+│   │       ├── middleware/  # Auth, RBAC, tenant isolation, validation, error handler
+│   │       ├── routes/      # auth, public, restaurant, kitchen, platform-admin
+│   │       ├── services/    # order, otp, payment, email, audit
+│   │       ├── sockets/     # Authenticated room-isolated Socket.IO server
+│   │       └── utils/       # Argon2/HMAC crypto, AppError, asyncHandler
+│   └── web/                 # Next.js 15 App Router frontend
+│       ├── public/images/   # Original local SVG brand & menu illustrations
+│       └── src/
+│           ├── app/         # /, /login, /register, /r/[slug]/*, /restaurant/*, /kitchen, /platform-admin
+│           ├── components/  # layout/DashboardShell, providers/AuthProvider, ui/*
+│           ├── features/    # customer/DiningRoom3D, VirtualWaiterPanel, ItemCustomizationModal
+│           └── lib/         # API client (401 refresh retry), Socket.IO factory, formatters
+├── packages/shared/         # Single source of truth: enums, state machine, pricing, Zod schemas, Virtual Waiter
+├── prisma/                  # MySQL schema, SQL migrations, idempotent seed.ts
+├── scripts/                 # Asset generator, Surya Cafe menu importer, Windows MySQL helper
+├── docs/                    # ARCHITECTURE, DATABASE, API, SECURITY, DEPLOYMENT
+└── tests/                   # unit (Vitest), integration (Supertest), e2e (Playwright)
+```
 
 ---
 
 ## Prerequisites
 
-- **Node.js**: `>=22.12.0` (a `.node-version` file specifying `22.23.5` is included for `fnm`/`nvm`)
+- **Node.js**: `>=22.12.0` (`.node-version` specifies `22.23.5` for `fnm`/`nvm`)
 - **npm**: `10+`
-- **Database**: Docker & Docker Compose (for `mysql:8.4`) **or** local MySQL 8.0+
+- **Database**: Docker & Docker Compose (`mysql:8.4`) **or** local MySQL `8.0+`
 
 ---
 
 ## Quick Start (Local Development)
 
-### 1. Install Dependencies
+### 1. Install Dependencies & Build Shared Package
 
 ```bash
 npm install
@@ -72,9 +158,9 @@ Using Docker Compose (port `3306`):
 docker compose up -d
 ```
 
-_(Update `DATABASE_URL` and `DB_PORT` in `.env` to `3306` if using Docker Compose, or keep `3307` if using the isolated Windows MySQL 8.0 helper `scripts/local-mysql.ps1`.)_
+_(Set `DATABASE_URL` and `DB_PORT` in `.env` to `3306` for Docker Compose, or keep `3307` if using the isolated Windows MySQL 8.0 helper `scripts/local-mysql.ps1`.)_
 
-### 4. Generate Prisma Client, Run Migrations, and Seed Demo Data
+### 4. Generate Prisma Client, Run Migrations & Seed Data
 
 ```bash
 npm run db:generate
@@ -82,15 +168,15 @@ npm run db:migrate
 npm run db:seed
 ```
 
-### 5. Run Both Apps in Development Mode
+### 5. Start Development Servers
 
 ```bash
 npm run dev
 ```
 
-- **Web App**: http://localhost:3000
-- **API Server**: http://localhost:4000
-- **Demo Customer Table QR Link**: http://localhost:3000/r/the-swaad-house?t=demo-t01-swaad-house
+- **Main Platform (`/`):** `http://localhost:3000`
+- **REST API & Socket.IO:** `http://localhost:4000`
+- **Seeded Guest Table QR Link:** `http://localhost:3000/r/the-swaad-house?t=demo-t01-swaad-house`
 
 ---
 
@@ -102,34 +188,42 @@ npm run dev
 | -------------------- | ------------------------ | ------------------ |
 | Platform Super Admin | `admin@swaadsetu.dev`    | `AdminPass!2026`   |
 | Restaurant Owner     | `owner@swaadhouse.dev`   | `OwnerPass!2026`   |
-| Restaurant Manager   | `manager@swaadhouse.dev` | `ManagerPass!2026` |
 | Front-Desk Staff     | `staff@swaadhouse.dev`   | `StaffPass!2026`   |
 | Kitchen Staff        | `kitchen@swaadhouse.dev` | `KitchenPass!2026` |
 
 ---
 
-## Testing & Build Commands
+## Testing & Quality Gates
 
 ```bash
-# TypeScript & Linting
-npm run typecheck
+# Formatting, Linting & TypeScript
+npm run format:check
 npm run lint
+npm run typecheck
 
-# Unit tests
-npm run test:unit
-
-# API & Socket.IO integration tests (requires running MySQL & seeded DB)
-npm run test:integration
-
-# Production build
+# Production build (shared + api + web)
 npm run build
 
-# End-to-End Playwright tests
-npm run test:e2e
+# Automated test suites
+npm run test:unit          # Vitest domain unit tests (pricing, state machine, Virtual Waiter)
+npm run test:integration   # Supertest API & Socket.IO integration tests
+npm run test:e2e           # Playwright full-stack browser workflows
 ```
 
 ---
 
-## Third-Party Assets & Licensing
+## Documentation Index
 
-All brand logos, cover artwork, and menu dish illustrations in `apps/web/public/images/` are original local SVG assets generated specifically for SwaadSetu via `scripts/generate-local-assets.mjs` (MIT/project-owned, zero external food image APIs).
+| Document                                       | Focus                                                          |
+| ---------------------------------------------- | -------------------------------------------------------------- |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Monorepo structure, shared logic, order flow, tenant isolation |
+| [`docs/DATABASE.md`](docs/DATABASE.md)         | MySQL schema relationships, constraints, and indexes           |
+| [`docs/API.md`](docs/API.md)                   | `/api/v1` endpoints, request envelopes, Socket.IO contracts    |
+| [`docs/SECURITY.md`](docs/SECURITY.md)         | Auth, RBAC, HMAC OTP, QR token rotation, hardening notes       |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)     | Production environment checklist and build steps               |
+
+---
+
+## Assets & License Notice
+
+All brand logos, cover artwork, and menu dish illustrations in `apps/web/public/images/` are original local SVG assets generated specifically for **SwaadSetu** via `scripts/generate-local-assets.mjs` (zero paid or external food image APIs).
