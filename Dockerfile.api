@@ -26,4 +26,4 @@ RUN mkdir -p /app/uploads/menu
 ENV NODE_ENV=production
 EXPOSE 4000
 
-CMD ["sh", "-c", "npx prisma migrate deploy && node apps/api/dist/server.js"]
+CMD ["sh", "-c", "npx prisma migrate resolve --rolled-back 20261205160324_onboarding_payment >/dev/null 2>&1 || true; npx prisma migrate deploy && if [ -n \"$SUPER_ADMIN_EMAIL\" ] && [ -n \"$SUPER_ADMIN_PASSWORD\" ]; then npx tsx scripts/create-super-admin.ts; fi && node apps/api/dist/server.js"]
