@@ -11,8 +11,10 @@ const envSchema = z.object({
   DB_NAME: z.string().default("swaadsetu"),
 
   API_PORT: z.coerce.number().int().positive().default(4000),
+  PORT: z.coerce.number().int().positive().optional(),
   API_URL: z.string().default("http://localhost:4000"),
   CORS_ORIGIN: z.string().default("http://localhost:3000"),
+  COOKIE_SAME_SITE: z.enum(["lax", "strict", "none"]).optional(),
 
   JWT_ACCESS_SECRET: z.string().min(16),
   JWT_REFRESH_SECRET: z.string().min(16),

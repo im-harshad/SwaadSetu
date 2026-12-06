@@ -22,6 +22,7 @@ import { createCustomerOrder, validateAndPriceCartItems } from "../services/orde
 import { requestCustomerOtp, verifyCustomerOtp } from "../services/otp.service.js";
 import { handleVerifiedPaymentWebhook } from "../services/payment.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { buildCookieOptions } from "../utils/cookies.js";
 import { generateOpaqueToken, sha256Hex } from "../utils/crypto.js";
 import { Errors } from "../utils/errors.js";
 
@@ -279,13 +280,11 @@ router.post(
       },
     });
 
-    res.cookie("swaadsetu_table_session", rawSessionToken, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: env.NODE_ENV === "production",
-      maxAge: env.TABLE_SESSION_TTL_HOURS * 60 * 60 * 1000,
-      path: "/",
-    });
+    res.cookie(
+      "swaadsetu_table_session",
+      rawSessionToken,
+      buildCookieOptions("/", env.TABLE_SESSION_TTL_HOURS * 60 * 60 * 1000),
+    );
 
     res.status(201).json({
       success: true,

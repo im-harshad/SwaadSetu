@@ -12,8 +12,9 @@ async function start() {
   const httpServer = http.createServer(app);
   initSocketServer(httpServer);
 
-  httpServer.listen(env.API_PORT, () => {
-    logger.info({ port: env.API_PORT, env: env.NODE_ENV }, "SwaadSetu API server listening");
+  const listenPort = env.PORT ?? env.API_PORT;
+  httpServer.listen(listenPort, () => {
+    logger.info({ port: listenPort, env: env.NODE_ENV }, "SwaadSetu API server listening");
   });
 
   const shutdown = async () => {

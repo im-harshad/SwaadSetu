@@ -13,6 +13,7 @@ import { authenticateUser } from "../middleware/auth.js";
 import { validateBody } from "../middleware/validate.js";
 import { recordAuditLog } from "../services/audit.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { buildCookieOptions } from "../utils/cookies.js";
 import { generateOpaqueToken, hashPassword, sha256Hex, verifyPassword } from "../utils/crypto.js";
 import { Errors } from "../utils/errors.js";
 
@@ -57,21 +58,12 @@ function setAuthCookies(
   accessToken: string,
   refreshToken: string,
 ): void {
-  const isProd = env.NODE_ENV === "production";
-  res.cookie("swaadsetu_access", accessToken, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: isProd,
-    maxAge: 15 * 60 * 1000,
-    path: "/",
-  });
-  res.cookie("swaadsetu_refresh", refreshToken, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: isProd,
-    maxAge: env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
-    path: "/api/v1/auth",
-  });
+  res.cookie("swaadsetu_access", accessToken, buildCookieOptions("/", 15 * 60 * 1000));
+  res.cookie(
+    "swaadsetu_refresh",
+    refreshToken,
+    buildCookieOptions("/api/v1/auth", env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000),
+  );
 }
 
 function slugify(value: string): string {
@@ -363,8 +355,8 @@ router.post(
       });
     }
 
-    res.clearCookie("swaadsetu_access", { path: "/" });
-    res.clearCookie("swaadsetu_refresh", { path: "/api/v1/auth" });
+    res.clearCookie("swaadsetu_access", buildCookieOptions("/"));
+    res.clearCookie("swaadsetu_refresh", buildCookieOptions("/api/v1/auth"));
 
     res.json({ success: true, data: { loggedOut: true } });
   }),

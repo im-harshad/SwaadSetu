@@ -1,0 +1,29 @@
+FROM node:22-bookworm-slim AS base
+
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+
+# Copy workspace manifests first for layer caching
+COPY package.json package-lock.json tsconfig.base.json prisma.config.ts ./
+COPY apps/api/package.json ./apps/api/package.json
+COPY apps/web/package.json ./apps/web/package.json
+COPY packages/shared/package.json ./packages/shared/package.json
+COPY prisma ./prisma
+
+RUN npm ci
+
+# Copy shared + API source code + bootstrap script
+COPY packages/shared ./packages/shared
+COPY apps/api ./apps/api
+COPY scripts/create-super-admin.ts ./scripts/create-super-admin.ts
+
+# Generate Prisma Client (uses dummy build-time URL; runtime uses Railway DATABASE_URL)
+RUN DATABASE_URL="mysql://build:build@127.0.0.1:3306/swaadsetu" npx prisma generate
+RUN npm run build --workspace=@swaadsetu/shared && npm run build --workspace=@swaadsetu/api
+
+RUN mkdir -p /app/uploads/menu
+
+ENV NODE_ENV=production
+EXPOSE 4000
+
+CMD ["sh", "-c", "npx prisma migrate deploy && node apps/api/dist/server.js"]
