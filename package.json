@@ -1,0 +1,41 @@
+{
+  "name": "swaadsetu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SwaadSetu - Full-Stack, Multi-Tenant Digital Restaurant Experience Platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev --workspace=@swaadsetu/api\" \"npm run dev --workspace=@swaadsetu/web\"",
+    "build": "npm run build --workspace=@swaadsetu/shared && npm run build --workspace=@swaadsetu/api && npm run build --workspace=@swaadsetu/web",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck --workspace=@swaadsetu/shared && npm run typecheck --workspace=@swaadsetu/api && npm run typecheck --workspace=@swaadsetu/web",
+    "db:generate": "npx prisma generate",
+    "db:migrate": "npx prisma migrate dev",
+    "db:migrate:deploy": "npx prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@prisma/adapter-mariadb": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@types/node": "^22.15.3",
+    "concurrently": "^9.1.2",
+    "dotenv": "^16.5.0",
+    "eslint": "^9.39.1",
+    "prettier": "^3.5.3",
+    "prisma": "7.10.1",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.32.1",
+    "vitest": "^3.1.4"
+  }
+}

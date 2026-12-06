@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+:root {
+  --bg-cream: #fcf9f4;
+  --bg-surface: #ffffff;
+  --bg-surface-warm: #f6efe6;
+  --border-warm: #e6dccf;
+  --text-charcoal: #1c1917;
+  --text-muted: #6b635b;
+  --brand-terracotta: #9a3412;
+  --brand-terracotta-hover: #7c2d12;
+  --brand-saffron: #c2410c;
+  --brand-gold: #b45309;
+  --status-success: #15803d;
+  --status-amber: #b45309;
+  --status-danger: #b91c1c;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-cream);
+    color: var(--text-charcoal);
+    font-family:
+      var(--font-sans),
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--brand-terracotta);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

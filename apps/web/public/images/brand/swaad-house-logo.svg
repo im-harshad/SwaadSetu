@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect width="128" height="128" rx="28" fill="#9A3412"/>
+  <circle cx="64" cy="64" r="46" fill="#FFF7ED" fill-opacity="0.14" stroke="#FDBA74" stroke-width="2.5"/>
+  <path d="M36 74C36 58 49 46 64 46C79 46 92 58 92 74H36Z" fill="#FED7AA"/>
+  <rect x="30" y="76" width="68" height="8" rx="4" fill="#FDBA74"/>
+  <circle cx="64" cy="39" r="5" fill="#FDBA74"/>
+  <path d="M44 92H84" stroke="#FFF7ED" stroke-width="3" stroke-linecap="round"/>
+  <text x="64" y="110" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#FFF7ED">SWAAD HOUSE</text>
+</svg>
